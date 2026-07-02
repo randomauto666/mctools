@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCLookup — Minecraft Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0c10;--bg2:#0f1218;--bg3:#161b24;--bg4:#1c2230;
+  --border:#1e2535;--border2:#263044;
+  --green:#00e676;--green-dim:#00e67618;--green-mid:#00e67630;
+  --text:#e8ecf4;--text2:#8899b0;--text3:#4a5870;
+  --red:#ff4d6d;--red-dim:#ff4d6d18;
+  --amber:#ffb700;--amber-dim:#ffb70018;
+  --blue:#4d9fff;--blue-dim:#4d9fff18;
+  --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+a{color:var(--green);text-decoration:none}
+a:hover{opacity:.8}
+
+nav{position:sticky;top:0;z-index:100;background:#0a0c10e8;backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;height:54px;gap:0}
+.nav-logo{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--text);margin-right:28px;text-decoration:none}
+.nav-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.nav-tabs{display:flex;gap:2px;flex:1}
+.nav-tab{padding:5px 13px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text3);border:none;background:none;transition:all .15s}
+.nav-tab:hover{color:var(--text2);background:var(--bg3)}
+.nav-tab.active{color:var(--green);background:var(--green-dim)}
+.nav-badge{font-size:10px;background:var(--green);color:#000;border-radius:4px;padding:1px 5px;margin-left:5px;font-weight:700}
+
+.hero{padding:52px 28px 40px;border-bottom:1px solid var(--border)}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;color:var(--green);text-transform:uppercase;margin-bottom:10px}
+.hero-title{font-size:38px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:var(--text);margin-bottom:12px}
+.hero-title span{color:var(--green)}
+.hero-sub{font-size:14px;color:var(--text2);max-width:500px;line-height:1.7}
+.hero-stats{display:flex;gap:28px;margin-top:24px}
+.stat-num{font-size:20px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+
+.main{display:flex}
+.sidebar{width:210px;flex-shrink:0;border-right:1px solid var(--border);padding:20px 14px;position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto}
+.sidebar-title{font-size:10px;font-weight:600;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;padding:0 8px;margin-bottom:6px;margin-top:20px}
+.sidebar-title:first-child{margin-top:0}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .12s;border:none;background:none;width:100%;text-align:left}
+.sidebar-item:hover{background:var(--bg3);color:var(--text)}
+.sidebar-item.active{background:var(--green-dim);color:var(--green)}
+.sidebar-item svg{width:14px;height:14px;flex-shrink:0}
+
+.content{flex:1;min-width:0;padding:28px}
+.page{display:none}
+.page.active{display:block}
+
+.section-header{margin-bottom:24px}
+.section-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:3px}
+.section-sub{font-size:12px;color:var(--text3)}
+
+.search-box{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:18px;margin-bottom:20px}
+.search-row{display:flex;gap:10px;align-items:center}
+.search-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:0 14px;height:42px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .15s}
+.search-input::placeholder{color:var(--text3);font-family:'Inter',sans-serif}
+.search-input:focus{border-color:var(--green)}
+.btn-primary{height:42px;padding:0 18px;background:var(--green);color:#000;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-primary:active{transform:scale(.97)}
+.btn-secondary{height:34px;padding:0 12px;background:var(--bg4);color:var(--text2);border:1px solid var(--border2);border-radius:7px;font-size:12px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-secondary:hover{border-color:var(--green);color:var(--green)}
+
+.result-card{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.result-card.success{border-color:#00e67628}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.card-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.card-actions{display:flex;gap:6px;align-items:center}
+.card-body{padding:16px}
+
+.profile-grid{display:flex;gap:22px;align-items:flex-start}
+.skin-col{flex-shrink:0;text-align:center;display:flex;flex-direction:column;gap:10px}
+.skin-img{width:100px;height:100px;border-radius:10px;background:var(--bg4);border:1px solid var(--border2);image-rendering:pixelated;display:block}
+.skin-body{width:70px;border-radius:8px;background:var(--bg4);border:1px solid var(--border2);image-rendering:pixelated}
+.skin-label{font-size:10px;color:var(--text3);margin-top:4px}
+.profile-name{font-size:26px;font-weight:700;color:var(--text);font-family:var(--mono);letter-spacing:-.5px;margin-bottom:6px}
+.profile-uuid{font-family:var(--mono);font-size:11px;color:var(--text3);background:var(--bg4);border:1px solid var(--border);padding:4px 9px;border-radius:5px;display:inline-block;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.profile-uuid:hover{border-color:var(--green)}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meta-item{background:var(--bg4);border-radius:7px;padding:9px 11px}
+.meta-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.meta-value{font-size:12px;color:var(--text);font-family:var(--mono);word-break:break-all}
+
+.badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;display:inline-flex;align-items:center;gap:3px}
+.badge-green{background:var(--green-dim);color:var(--green);border:1px solid var(--green-mid)}
+.badge-red{background:var(--red-dim);color:var(--red);border:1px solid #ff4d6d28}
+.badge-amber{background:var(--amber-dim);color:var(--amber);border:1px solid #ffb70028}
+.badge-blue{background:var(--blue-dim);color:var(--blue);border:1px solid #4d9fff28}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+.dl-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.dl-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:7px;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;text-decoration:none}
+.dl-btn:hover{border-color:var(--green);color:var(--green)}
+.dl-btn svg{width:13px;height:13px}
+
+.uuid-display{font-family:var(--mono);font-size:16px;letter-spacing:1px;color:var(--green);background:var(--bg4);border:1px solid var(--green-mid);border-radius:9px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
+.info-box{background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:11px 13px}
+.info-box-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.info-box-val{font-size:12px;color:var(--text);font-family:var(--mono);word-break:break-all}
+
+.viewer-wrap{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.viewer-canvas{flex-shrink:0;background:var(--bg4);border:1px solid var(--border2);border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.parts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.part-preview{background:var(--bg4);border:1px solid var(--border2);border-radius:8px;padding:10px;text-align:center;transition:border-color .15s;text-decoration:none;display:block}
+.part-preview:hover{border-color:var(--green)}
+.part-preview img{image-rendering:pixelated;width:48px;height:48px;display:block;margin:0 auto 5px}
+.part-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+
+.watcher-card{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:13px 15px;margin-bottom:7px;display:flex;align-items:center;gap:11px;transition:border-color .2s}
+.watcher-card.available{border-color:#00e67638;background:#00e67605}
+.watcher-card.taken{border-color:#ff4d6d18}
+.wdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.wdot.available{background:var(--green);box-shadow:0 0 5px var(--green)}
+.wdot.taken{background:var(--red)}
+.wdot.checking{background:var(--amber);animation:blink 1s infinite}
+.wdot.error{background:var(--text3)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.watcher-name{font-family:var(--mono);font-size:14px;color:var(--text);flex:1}
+.watcher-meta{font-size:11px;color:var(--text3)}
+.watcher-del{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:4px;font-size:16px;line-height:1}
+.watcher-del:hover{color:var(--red);background:var(--red-dim)}
+.iselect{background:var(--bg4);border:1px solid var(--border2);border-radius:7px;padding:5px 9px;color:var(--text2);font-size:12px;outline:none;cursor:pointer}
+.iselect:focus{border-color:var(--green)}
+
+.inner-tabs{display:flex;gap:3px;margin-bottom:18px;border-bottom:1px solid var(--border)}
+.inner-tab{padding:7px 14px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.inner-tab:hover{color:var(--text2)}
+.inner-tab.active{color:var(--green);border-bottom-color:var(--green)}
+.inner-panel{display:none}
+.inner-panel.active{display:block}
+
+.loading{text-align:center;padding:36px;color:var(--text3)}
+.spin{width:26px;height:26px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-msg{background:var(--red-dim);border:1px solid #ff4d6d28;border-radius:9px;padding:12px 16px;color:var(--red);font-size:13px;margin-bottom:14px}
+
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:10px 14px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:9px;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+footer{border-top:1px solid var(--border);padding:18px 28px;text-align:center;font-size:11px;color:var(--text3)}
+
+@media(max-width:768px){.sidebar{display:none}.hero{padding:28px 16px}.hero-title{font-size:26px}.content{padding:16px}.nav-tabs{gap:0}.nav-tab{padding:5px 9px;font-size:12px}.profile-grid{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#"><div class="dot"></div>MCLookup</a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('search')">Spieler-Suche</button>
+    <button class="nav-tab" onclick="showPage('uuid')">UUID-Tools</button>
+    <button class="nav-tab" onclick="showPage('skin')">Skin Viewer</button>
+    <button class="nav-tab" onclick="showPage('watcher')">Name Watcher <span class="nav-badge" id="watcherCount">0</span></button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">Minecraft Tools</div>
+  <h1 class="hero-title">Alles über jeden<br><span>Minecraft</span>-Account.</h1>
+  <p class="hero-sub">Spielerprofile, UUIDs, Skins, Downloads und Name-Watcher — live via Mojang & playerdb.co.</p>
+  <div class="hero-stats">
+    <div><div class="stat-num">4</div><div class="stat-lbl">Tools</div></div>
+    <div><div class="stat-num">Live</div><div class="stat-lbl">API</div></div>
+    <div><div class="stat-num">0ms</div><div class="stat-lbl">Cache</div></div>
+  </div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sidebar-title">Tools</div>
+    <button class="sidebar-item active" onclick="showPage('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Spieler-Suche
+    </button>
+    <button class="sidebar-item" onclick="showPage('uuid')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>UUID-Tools
+    </button>
+    <button class="sidebar-item" onclick="showPage('skin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Skin Viewer
+    </button>
+    <button class="sidebar-item" onclick="showPage('watcher')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Name Watcher
+    </button>
+    <div class="sidebar-title">Info</div>
+    <div style="padding:6px 8px;font-size:11px;color:var(--text3);line-height:1.7">Daten via playerdb.co<br>& mc-heads.net.<br>Kein Login nötig.</div>
+  </aside>
+
+  <div class="content">
+
+    <!-- SEARCH -->
+    <div id="page-search" class="page active">
+      <div class="section-header">
+        <div class="section-title">Spieler-Suche</div>
+        <div class="section-sub">Profil, UUID, Skin und Cape per Username abrufen</div>
+      </div>
+      <div class="search-box">
+        <div class="search-row">
+          <input class="search-input" id="searchInput" placeholder="Username eingeben..." onkeydown="if(event.key==='Enter')searchPlayer()">
+          <button class="btn-primary" onclick="searchPlayer()">Suchen</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="quickSearch('Notch')">Notch</button>
+          <button class="btn-secondary" onclick="quickSearch('Dream')">Dream</button>
+          <button class="btn-secondary" onclick="quickSearch('Technoblade')">Technoblade</button>
+          <button class="btn-secondary" onclick="quickSearch('jeb_')">jeb_</button>
+        </div>
+      </div>
+      <div id="searchResult"></div>
+    </div>
+
+    <!-- UUID -->
+    <div id="page-uuid" class="page">
+      <div class="section-header">
+        <div class="section-title">UUID-Tools</div>
+        <div class="section-sub">Username ↔ UUID konvertieren</div>
+      </div>
+      <div class="inner-tabs">
+        <button class="inner-tab active" onclick="switchInner('uuid','toUUID',this)">Name → UUID</button>
+        <button class="inner-tab" onclick="switchInner('uuid','toName',this)">UUID → Name</button>
+      </div>
+      <div id="uuid-toUUID" class="inner-panel active">
+        <div class="search-box">
+          <div class="search-row">
+            <input class="search-input" id="uuidNameInput" placeholder="Username..." onkeydown="if(event.key==='Enter')nameToUUID()">
+            <button class="btn-primary" onclick="nameToUUID()">UUID abrufen</button>
+          </div>
+        </div>
+        <div id="uuidResult"></div>
+      </div>
+      <div id="uuid-toName" class="inner-panel">
+        <div class="search-box">
+          <div class="search-row">
+            <input class="search-input" id="nameUUIDInput" placeholder="UUID eingeben..." onkeydown="if(event.key==='Enter')uuidToName()">
+            <button class="btn-primary" onclick="uuidToName()">Name abrufen</button>
+          </div>
+        </div>
+        <div id="nameResult"></div>
+      </div>
+    </div>
+
+    <!-- SKIN -->
+    <div id="page-skin" class="page">
+      <div class="section-header">
+        <div class="section-title">Skin Viewer</div>
+        <div class="section-sub">Skin anzeigen, Teile herunterladen</div>
+      </div>
+      <div class="search-box">
+        <div class="search-row">
+          <input class="search-input" id="skinInput" placeholder="Username..." onkeydown="if(event.key==='Enter')loadSkin()">
+          <button class="btn-primary" onclick="loadSkin()">Skin laden</button>
+        </div>
+      </div>
+      <div id="skinResult"></div>
+    </div>
+
+    <!-- WATCHER -->
+    <div id="page-watcher" class="page">
+      <div class="section-header">
+        <div class="section-title">Name Watcher</div>
+        <div class="section-sub">Benachrichtigung sobald ein Name frei wird — du claimst manuell</div>
+      </div>
+      <div class="search-box">
+        <div class="search-row">
+          <input class="search-input" id="watchInput" placeholder="Name überwachen..." onkeydown="if(event.key==='Enter')addWatch()">
+          <select class="iselect" id="watchInterval" onchange="updateWatchInterval()">
+            <option value="10000">10 Sek.</option>
+            <option value="30000" selected>30 Sek.</option>
+            <option value="60000">1 Min.</option>
+            <option value="300000">5 Min.</option>
+          </select>
+          <button class="btn-primary" onclick="addWatch()">Überwachen</button>
+        </div>
+        <div style="margin-top:9px;font-size:11px;color:var(--text3)">Prüft per Mojang-API. Kein automatisches Claimen — nur Benachrichtigung.</div>
+      </div>
+      <div id="watcherList"><div style="text-align:center;padding:36px;color:var(--text3);font-size:13px;">Noch kein Name eingetragen.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<footer>MCLookup — Inoffizielles Community-Tool · Daten via Mojang, playerdb.co, mc-heads.net</footer>
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toastMsg"></span></div>
+
+<script>
+// ─── NAV ───
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const map=['search','uuid','skin','watcher'];
+  const i=map.indexOf(id);
+  document.querySelectorAll('.nav-tab')[i]?.classList.add('active');
+  document.querySelectorAll('.sidebar-item')[i]?.classList.add('active');
+}
+function switchInner(page,panel,btn){
+  document.querySelectorAll('#page-'+page+' .inner-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#page-'+page+' .inner-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(page+'-'+panel).classList.add('active');
+  btn.classList.add('active');
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>toast('Kopiert!'))}
+function loading(el){document.getElementById(el).innerHTML='<div class="loading"><div class="spin"></div>Wird geladen...</div>'}
+function errBox(el,msg){document.getElementById(el).innerHTML='<div class="error-msg">'+msg+'</div>'}
+function fmtUUID(id){const h=id.replace(/-/g,'');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+
+// ─── API via playerdb.co (CORS-freundlich) ───
+async function fetchPlayer(username){
+  const r=await fetch('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(username));
+  if(!r.ok) throw new Error('Spieler nicht gefunden');
+  const d=await r.json();
+  if(!d.success||!d.data?.player) throw new Error('Spieler nicht gefunden');
+  return d.data.player;
+}
+
+async function fetchPlayerByUUID(uuid){
+  const clean=uuid.replace(/-/g,'');
+  const r=await fetch('https://playerdb.co/api/player/minecraft/'+clean);
+  if(!r.ok) throw new Error('UUID nicht gefunden');
+  const d=await r.json();
+  if(!d.success||!d.data?.player) throw new Error('UUID nicht gefunden');
+  return d.data.player;
+}
+
+// mc-heads & crafatar URLs (no CORS issues, just image)
+function avatarUrl(uuid,size){return 'https://mc-heads.net/avatar/'+uuid+'/'+(size||80)}
+function bodyUrl(uuid,size){return 'https://mc-heads.net/body/'+uuid+'/'+(size||150)}
+function headUrl(uuid,size){return 'https://mc-heads.net/head/'+uuid+'/'+(size||100)}
+function skinUrl(uuid){return 'https://mc-heads.net/skin/'+uuid}
+
+// ─── SEARCH ───
+async function searchPlayer(){
+  const name=document.getElementById('searchInput').value.trim();
+  if(!name)return;
+  loading('searchResult');
+  try{
+    const p=await fetchPlayer(name);
+    const uuid=p.id; // already formatted with dashes
+    const uuidRaw=uuid.replace(/-/g,'');
+    const av=avatarUrl(uuidRaw,100);
+    const body=bodyUrl(uuidRaw,160);
+    const skin=skinUrl(uuidRaw);
+    document.getElementById('searchResult').innerHTML=`
+      <div class="result-card success">
+        <div class="card-header">
+          <span class="card-title">Spielerprofil</span>
+          <div class="card-actions">
+            <span class="badge badge-green"><span class="badge-dot"></span>Gefunden</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="profile-grid">
+            <div class="skin-col">
+              <div><img class="skin-img" src="${av}" onerror="this.style.opacity='.2'"><div class="skin-label">Avatar</div></div>
+              <div><img class="skin-body" src="${body}" onerror="this.style.opacity='.2'"><div class="skin-label">Body</div></div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="profile-name">${p.username}</div>
+              <div class="profile-uuid" onclick="copyText('${uuid}')" title="Klicken zum Kopieren">${uuid} 📋</div>
+              <div class="meta-grid">
+                <div class="meta-item"><div class="meta-label">Username</div><div class="meta-value">${p.username}</div></div>
+                <div class="meta-item"><div class="meta-label">UUID</div><div class="meta-value" style="font-size:10px">${uuid}</div></div>
+                <div class="meta-item"><div class="meta-label">UUID (raw)</div><div class="meta-value" style="cursor:pointer;font-size:10px" onclick="copyText('${uuidRaw}')">${uuidRaw}</div></div>
+                <div class="meta-item"><div class="meta-label">API</div><div class="meta-value">playerdb.co</div></div>
+              </div>
+              <div class="dl-row">
+                <a class="dl-btn" href="${skin}" target="_blank" download="${p.username}_skin.png">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Skin PNG
+                </a>
+                <a class="dl-btn" href="${body}" target="_blank" download="${p.username}_body.png">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Body PNG
+                </a>
+                <a class="dl-btn" href="${av}" target="_blank" download="${p.username}_avatar.png">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Avatar
+                </a>
+                <button class="dl-btn" onclick="copyText('${uuid}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>UUID kopieren
+                </button>
+                <button class="dl-btn" onclick="document.getElementById('skinInput').value='${p.username}';showPage('skin');loadSkin()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/></svg>Skin ansehen
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }catch(e){errBox('searchResult','Fehler: '+e.message)}
+}
+function quickSearch(n){document.getElementById('searchInput').value=n;searchPlayer()}
+
+// ─── UUID ───
+async function nameToUUID(){
+  const name=document.getElementById('uuidNameInput').value.trim();
+  if(!name)return;
+  loading('uuidResult');
+  try{
+    const p=await fetchPlayer(name);
+    const uuid=p.id;
+    const uuidRaw=uuid.replace(/-/g,'');
+    document.getElementById('uuidResult').innerHTML=`
+      <div class="result-card success">
+        <div class="card-header"><span class="card-title">UUID gefunden</span><span class="badge badge-green"><span class="badge-dot"></span>OK</span></div>
+        <div class="card-body">
+          <div style="margin-bottom:10px;font-size:13px;color:var(--text2)">Username: <span style="color:var(--text);font-family:var(--mono)">${p.username}</span></div>
+          <div class="uuid-display">${uuid}<button onclick="copyText('${uuid}')" style="background:none;border:none;cursor:pointer;color:var(--green);font-size:12px">Kopieren</button></div>
+          <div class="info-grid">
+            <div class="info-box"><div class="info-box-label">Mit Bindestrichen</div><div class="info-box-val">${uuid}</div></div>
+            <div class="info-box"><div class="info-box-label">Ohne Bindestriche</div><div class="info-box-val">${uuidRaw}</div></div>
+          </div>
+        </div>
+      </div>`;
+  }catch(e){errBox('uuidResult','Fehler: '+e.message)}
+}
+
+async function uuidToName(){
+  const val=document.getElementById('nameUUIDInput').value.trim();
+  if(!val)return;
+  loading('nameResult');
+  try{
+    const p=await fetchPlayerByUUID(val);
+    const uuid=p.id;
+    const av=avatarUrl(uuid.replace(/-/g,''),60);
+    document.getElementById('nameResult').innerHTML=`
+      <div class="result-card success">
+        <div class="card-header"><span class="card-title">Spieler gefunden</span><span class="badge badge-green"><span class="badge-dot"></span>OK</span></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:14px">
+            <img src="${av}" style="width:48px;height:48px;border-radius:8px;image-rendering:pixelated;background:var(--bg4)" onerror="this.style.opacity='.2'">
+            <div>
+              <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--text)">${p.username}</div>
+              <div style="font-size:11px;color:var(--text3);font-family:var(--mono);cursor:pointer" onclick="copyText('${uuid}')">${uuid} 📋</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }catch(e){errBox('nameResult','Fehler: '+e.message)}
+}
+
+// ─── SKIN ───
+async function loadSkin(){
+  const val=document.getElementById('skinInput').value.trim();
+  if(!val)return;
+  loading('skinResult');
+  try{
+    const p=await fetchPlayer(val);
+    const uuid=p.id;
+    const uuidRaw=uuid.replace(/-/g,'');
+    const skin=skinUrl(uuidRaw);
+    const av=avatarUrl(uuidRaw,128);
+    const body=bodyUrl(uuidRaw,200);
+    const head=headUrl(uuidRaw,128);
+    document.getElementById('skinResult').innerHTML=`
+      <div class="result-card success">
+        <div class="card-header">
+          <span class="card-title">Skin: ${p.username}</span>
+          <div class="card-actions">
+            <a class="btn-secondary" href="${skin}" download="${p.username}_skin.png" target="_blank">Raw PNG herunterladen</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="viewer-wrap">
+            <div class="viewer-canvas">
+              <img src="${body}" style="height:200px;image-rendering:pixelated" onerror="this.style.opacity='.2'">
+              <div class="skin-label">Full Body</div>
+            </div>
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">Einzelne Teile</div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Rechtsklick auf Bild → Speichern</div>
+              <div class="parts-grid">
+                <a class="part-preview" href="${head}" target="_blank"><img src="${head}" alt="Head"><div class="part-label">Kopf</div></a>
+                <a class="part-preview" href="${av}" target="_blank"><img src="${av}" alt="Avatar"><div class="part-label">Avatar 2D</div></a>
+                <a class="part-preview" href="${skin}" target="_blank"><img src="${skin}" style="width:48px;height:48px" alt="Skin"><div class="part-label">Raw Skin</div></a>
+                <a class="part-preview" href="${body}" target="_blank"><img src="${body}" style="width:28px;height:48px" alt="Body"><div class="part-label">Full Body</div></a>
+              </div>
+              <div class="dl-row">
+                <a class="dl-btn" href="${skin}" download="${p.username}_skin.png" target="_blank">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Skin (64x64)
+                </a>
+                <a class="dl-btn" href="${head}" download="${p.username}_head.png" target="_blank">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Kopf PNG
+                </a>
+                <a class="dl-btn" href="${body}" download="${p.username}_body.png" target="_blank">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Body PNG
+                </a>
+                <button class="dl-btn" onclick="copyText('${uuid}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>UUID kopieren
+                </button>
+                <button class="dl-btn" onclick="copyText('${skin}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Skin-URL kopieren
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }catch(e){errBox('skinResult','Fehler: '+e.message)}
+}
+
+// ─── WATCHER ───
+const watched={};const watchTimers={};let watchMs=30000;
+function updateWatchInterval(){watchMs=parseInt(document.getElementById('watchInterval').value);Object.keys(watched).forEach(n=>{clearInterval(watchTimers[n]);watchTimers[n]=setInterval(()=>checkWatch(n),watchMs)})}
+async function addWatch(){
+  const name=document.getElementById('watchInput').value.trim();
+  if(!name||watched[name]){document.getElementById('watchInput').value='';return}
+  if(!/^[a-zA-Z0-9_]{1,16}$/.test(name)){alert('Ungültiger Name.');return}
+  watched[name]={status:'checking',lastCheck:null,lastStatus:null};
+  document.getElementById('watchInput').value='';
+  renderWatcher();
+  await checkWatch(name);
+  watchTimers[name]=setInterval(()=>checkWatch(name),watchMs);
+  document.getElementById('watcherCount').textContent=Object.keys(watched).length;
+  if(Notification.permission==='default')Notification.requestPermission();
+}
+function removeWatch(n){clearInterval(watchTimers[n]);delete watchTimers[n];delete watched[n];document.getElementById('watcherCount').textContent=Object.keys(watched).length;renderWatcher()}
+async function checkWatch(name){
+  if(!watched[name])return;
+  watched[name].status='checking';renderWatcher();
+  try{
+    const r=await fetch('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(name));
+    const d=await r.json();
+    if(!d.success||!d.data?.player){
+      const fresh=watched[name].lastStatus!=='available';
+      watched[name].status='available';watched[name].lastStatus='available';watched[name].lastCheck=new Date();
+      if(fresh)notifyWatch(name);
+    }else{watched[name].status='taken';watched[name].lastStatus='taken';watched[name].lastCheck=new Date()}
+  }catch{watched[name].status='error';watched[name].lastCheck=new Date()}
+  renderWatcher();
+}
+function notifyWatch(name){
+  try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.3,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.8);o.start();o.stop(c.currentTime+.8)}catch{}
+  if(Notification.permission==='granted')new Notification('"'+name+'" ist frei!',{body:'Jetzt im Launcher oder auf namemc.com claimen!'});
+}
+const wlbl={available:'Verfügbar!',taken:'Vergeben',checking:'Prüfe...',error:'Fehler'};
+function renderWatcher(){
+  const el=document.getElementById('watcherList');
+  const names=Object.keys(watched);
+  if(!names.length){el.innerHTML='<div style="text-align:center;padding:36px;color:var(--text3);font-size:13px">Noch kein Name eingetragen.</div>';return}
+  el.innerHTML=names.map(n=>{
+    const{status,lastCheck}=watched[n];
+    const t=lastCheck?lastCheck.toLocaleTimeString('de-DE'):'';
+    return`<div class="watcher-card ${status}">
+      <div class="wdot ${status}"></div>
+      <div style="flex:1"><div class="watcher-name">${n}</div><div class="watcher-meta">${wlbl[status]||'?'}${t?' · '+t:''}</div></div>
+      ${status==='available'?'<span class="badge badge-green" style="margin-right:6px">FREI</span>':''}
+      <button class="watcher-del" onclick="removeWatch('${n}')">×</button>
+    </div>`
+  }).join('');
+}
+</script>
+</body>
+</html>
